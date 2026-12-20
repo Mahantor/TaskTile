@@ -34,8 +34,8 @@ No Electron, no .NET runtime, no web view, no installer, no background service, 
   launched as shortcuts, so arguments, working directory and shell properties are preserved.
 - **Up to nine independent screens** with a pager: drag rows to reorder, click an entry's badge
   to send it to the next screen, and manage each screen from the Applications page.
-- **16 page-indicator designs** (beads), placed at the top or bottom, with their own bead colour
-  and a "reopen on the last screen" option.
+- **16 page-indicator designs** (beads) — in their own strip above the shutter or tucked under
+  the command buttons — with their own bead colour and a "reopen on the last screen" option.
 - A **command bar** at the foot of the shutter with four commands — Add, Refresh, Settings,
   Exit — drag them into any order.
 - **Drag & drop** files and folders onto the shutter to add them; duplicates are rejected.
@@ -157,7 +157,7 @@ The shortcut can be shown again later from **Settings → General → Pin to tas
 | Visual Studio 2022 Build Tools (MSVC `cl`, toolset v143) or newer | used: 14.52 |
 | Windows SDK | 10.0.19041 or newer (used: 10.0.26100) |
 | CMake | 3.25+ |
-| Ninja | 1.x (or use the Visual Studio generator) |
+| Ninja | 1.10 or newer |
 | Python 3.10+ | only for regenerating the icon/font assets |
 
 ### Build and test
@@ -171,8 +171,8 @@ build\out\release\bin\TaskTileTests.exe
 ```
 
 The script configures with Ninja into `build\out\release` and builds `TaskTile.exe` plus
-`TaskTileTests.exe`. If your Visual Studio or CMake lives elsewhere, edit `VS_DIR` and `TOOLS` at
-the top of `build\scripts\build.bat`.
+`TaskTileTests.exe`. If Visual Studio or CMake/Ninja lives somewhere unusual, set `TT_VS_DIR`
+and `TT_TOOLS` (see [`docs/Build.md`](docs/Build.md)).
 
 Manual route from a **Developer Command Prompt** (presets are included):
 
