@@ -15,8 +15,6 @@
 ![Platform: Windows 11 x64](https://img.shields.io/badge/platform-Windows%2011%20x64-0078D4.svg)
 ![C++20 · Win32 · Direct2D](https://img.shields.io/badge/C%2B%2B20-Win32%20%C2%B7%20Direct2D-00599C.svg)
 
-<img src="docs/images/launcher.gif" width="396" alt="TaskTile shutter unrolling with six applications and three pages">
-
 </div>
 
 TaskTile is a **single native executable** (about 2.3 MB) that sits on your Windows taskbar as an
