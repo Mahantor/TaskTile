@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fa" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>TaskTile — گزینه‌های نوار فرمان</title>
+<style>
+  :root{
+    --bg:#0e1013;
+    --panel:#1c1d22;
+    --panel-2:#212228;
+    --ink:#eceef2;
+    --muted:#9ba1ac;
+    --line:rgba(255,255,255,.09);
+    --accent:#4c8dff;
+    --radius:14px;
+    --font:"Segoe UI Variable","Segoe UI",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;padding:28px 24px 40px;
+    background:
+      radial-gradient(900px 420px at 20% -10%, #1b2230 0%, transparent 60%),
+      radial-gradient(700px 380px at 110% 110%, #241f2c 0%, transparent 60%),
+      var(--bg);
+    color:var(--ink);font-family:var(--font);
+  }
+  h1{font-size:19px;font-weight:600;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 26px;max-width:70ch;line-height:1.7}
+  .board{display:flex;flex-wrap:wrap;gap:26px;align-items:flex-start}
+  .col{width:330px}
+  .cap{font-size:13px;font-weight:600;margin:0 0 2px}
+  .cap b{color:var(--accent);font-weight:600}
+  .note{color:var(--muted);font-size:11.5px;line-height:1.7;margin:0 0 12px;min-height:52px}
+  /* the mock shutter */
+  .shutter{
+    background:linear-gradient(180deg,#24252b 0%,#1b1c21 100%);
+    border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:0 24px 50px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.05);
+    padding:8px;width:100%;
+  }
+  .rows{display:flex;flex-direction:column;gap:2px;padding-bottom:8px}
+  .row{display:flex;align-items:center;gap:10px;height:42px;padding:0 8px;border-radius:10px;font-size:14px}
+  .row .ic{width:22px;height:22px;border-radius:6px;background:#3a3d47;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+  .row:hover{background:rgba(255,255,255,.05)}
+  /* A — segmented bar */
+  .seg{display:grid;grid-template-columns:repeat(4,1fr);border-radius:11px;overflow:hidden;
+       background:rgba(255,255,255,.045);box-shadow:inset 0 0 0 1px var(--line)}
+  .seg button{all:unset;display:flex;align-items:center;justify-content:center;gap:6px;
+       height:42px;font-size:13px;color:var(--muted);cursor:pointer;
+       border-right:1px solid var(--line)}
+  .seg button:last-child{border-right:0}
+  .seg button:hover{background:rgba(76,141,255,.14);color:var(--ink)}
+  .seg svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;
+       stroke-linecap:round;stroke-linejoin:round}
+  /* B — icon rail */
+  .rail{display:flex;justify-content:space-between;padding:2px 4px}
+  .rail button{all:unset;width:52px;height:42px;display:grid;place-items:center;border-radius:10px;
+       color:var(--muted);cursor:pointer;position:relative}
+  .rail button:hover{background:rgba(255,255,255,.06);color:var(--ink)}
+  .rail button.danger:hover{background:rgba(255,94,94,.16);color:#ff8080}
+  .rail svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;
+       stroke-linecap:round;stroke-linejoin:round}
+  .rail .tip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);
+       background:#2c2e36;border:1px solid var(--line);color:var(--ink);font-size:11px;
+       padding:3px 7px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;
+       transition:opacity .12s}
+  .rail button:hover .tip{opacity:1}
+  /* C — quiet 2x2 */
+  .quiet{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .quiet button{all:unset;display:flex;align-items:center;gap:8px;height:42px;padding:0 10px;
+       border-radius:10px;font-size:13.5px;color:var(--muted);cursor:pointer;
+       background:rgba(255,255,255,.035)}
+  .quiet button:hover{background:rgba(76,141,255,.16);color:var(--ink)}
+  .quiet svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;
+       stroke-linecap:round;stroke-linejoin:round}
+  /* D — dialog footer */
+  .foot{display:flex;align-items:center;justify-content:flex-end;gap:6px;
+       border-top:1px solid var(--line);padding:8px 4px 2px;margin-top:2px}
+  .foot button{all:unset;display:flex;align-items:center;gap:6px;height:30px;padding:0 11px;
+       border-radius:8px;font-size:12.5px;color:var(--muted);cursor:pointer}
+  .foot button:hover{background:rgba(255,255,255,.07);color:var(--ink)}
+  .foot button.primary{background:rgba(76,141,255,.18);color:#cfe0ff;
+       box-shadow:inset 0 0 0 1px rgba(76,141,255,.45)}
+  .foot button.primary:hover{background:rgba(76,141,255,.28);color:#fff}
+  .foot svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.7;
+       stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+  <h1>نوار فرمان انتهای کرکره — چهار مسیر</h1>
+  <p class="sub">همه در همان عرض و همان ارتفاع ردیف‌ها؛ تفاوت در «چقدر دیده شود» و «چقدر فضا بگیرد». هر چهار حالت با اندازه‌های تنظیمات (فونت/آیکون آیتم) مقیاس می‌گیرند.</p>
+
+  <div class="board">
+
+    <!-- A -->
+    <section class="col">
+      <p class="cap">A — نوار یک‌پارچه <b>(پیشنهاد من)</b></p>
+      <p class="note">چهار خانهٔ هم‌عرض در یک نوار گرد با خطوط مویی بین‌شان. منظم‌ترین حالت، کمترین ارتفاع، و واضح‌ترین مرز «این‌ها ابزارند نه برنامه».</p>
+      <div class="shutter">
+        <div class="rows">
+          <div class="row"><span class="ic"></span>PattNI</div>
+          <div class="row"><span class="ic"></span>eM Client</div>
+          <div class="row"><span class="ic"></span>Firefox Developer Edition</div>
+        </div>
+        <div class="seg">
+          <button><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add</button>
+          <button><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></svg>Refresh</button>
+          <button><svg viewBox="0 0 24 24"><path d="M12 4v8"/><path d="M7.5 7a6 6 0 1 0 9 0"/></svg>Exit</button>
+          <button><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 13.7H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 7l-.1-.1a2 2 0 1 1 2.8-2.8L7.4 4A1.7 1.7 0 0 0 10 3V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- B -->
+    <section class="col">
+      <p class="cap">B — ریل آیکونی</p>
+      <p class="note">فقط آیکون، چهار خانهٔ کوچک، نام روی هاور. کمترین شلوغی و بیشترین فضای خالص؛ اما برای کاربر تازه‌کار کمی حدس‌آمیز.</p>
+      <div class="shutter">
+        <div class="rows">
+          <div class="row"><span class="ic"></span>PattNI</div>
+          <div class="row"><span class="ic"></span>eM Client</div>
+          <div class="row"><span class="ic"></span>Firefox Developer Edition</div>
+        </div>
+        <div class="rail">
+          <button><span class="tip">Add</span><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button><span class="tip">Refresh</span><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></svg></button>
+          <button class="danger"><span class="tip">Exit</span><svg viewBox="0 0 24 24"><path d="M12 4v8"/><path d="M7.5 7a6 6 0 1 0 9 0"/></svg></button>
+          <button><span class="tip">Settings</span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9 2 2 0 1 1-2.8 2.8 1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2 2 2 0 1 1-2.8-2.8 1.7 1.7 0 0 0-1.2-2.9 2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.2-2.9 2 2 0 1 1 2.8-2.8 1.7 1.7 0 0 0 2.9-1.2 2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.2 2 2 0 1 1 2.8 2.8 1.7 1.7 0 0 0 1.2 2.9 2 2 0 1 1 0 4 1.7 1.7 0 0 0-1.2 2.9z"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- C -->
+    <section class="col">
+      <p class="cap">C — دو در دو آرام</p>
+      <p class="note">همان چیدمان ۲×۲ فعلی، ولی بدون قاب: فقط یک پرشدگی بسیار ملایم و هاور آبی. آرام‌تر از نسخهٔ فعلی، اما ارتفاع دو ردیف را می‌گیرد.</p>
+      <div class="shutter">
+        <div class="rows">
+          <div class="row"><span class="ic"></span>PattNI</div>
+          <div class="row"><span class="ic"></span>eM Client</div>
+        </div>
+        <div class="quiet">
+          <button><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add</button>
+          <button><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></svg>Refresh</button>
+          <button><svg viewBox="0 0 24 24"><path d="M12 4v8"/><path d="M7.5 7a6 6 0 1 0 9 0"/></svg>Exit</button>
+          <button><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M4 12h2M18 12h2M12 4v2M12 18v2"/></svg>Settings</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- D -->
+    <section class="col">
+      <p class="cap">D — فوتر گفت‌وگویی</p>
+      <p class="note">چهار متن‌دکمهٔ کوچک راست‌چین با یک خط جداکننده، شبیه فوتر دیالوگ ویندوز. سبک و کم‌جا، ولی «ابزار» را از «آیتم» جدا می‌کند — همان چیزی که گفتی نمی‌خواهی.</p>
+      <div class="shutter">
+        <div class="rows">
+          <div class="row"><span class="ic"></span>PattNI</div>
+          <div class="row"><span class="ic"></span>eM Client</div>
+          <div class="row"><span class="ic"></span>Firefox Developer Edition</div>
+        </div>
+        <div class="foot">
+          <button><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add</button>
+          <button><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></svg>Refresh</button>
+          <button><svg viewBox="0 0 24 24"><path d="M12 4v8"/><path d="M7.5 7a6 6 0 1 0 9 0"/></svg>Exit</button>
+          <button class="primary"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M4 12h2M18 12h2M12 4v2M12 18v2"/></svg>Settings</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</body>
+</html>

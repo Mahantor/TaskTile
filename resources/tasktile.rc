@@ -1,0 +1,37 @@
+#include <windows.h>
+
+1 ICON "tasktile.ico"
+
+// Embedded typeface: MiSans Latin subsets (see fonts/LICENSE-MiSans.txt).
+101 RCDATA "fonts\\MiSansLatin-Regular.ttf"
+102 RCDATA "fonts\\MiSansLatin-Medium.ttf"
+103 RCDATA "fonts\\MiSansLatin-Semibold.ttf"
+
+1 VERSIONINFO
+FILEVERSION     1,0,0,0
+PRODUCTVERSION  1,0,0,0
+FILEFLAGSMASK   0x3fL
+FILEFLAGS       0x0L
+FILEOS          VOS_NT_WINDOWS32
+FILETYPE        VFT_APP
+FILESUBTYPE     VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName",      "Mahantor"
+            VALUE "FileDescription",  "TaskTile - floating application launcher"
+            VALUE "FileVersion",      "1.0.0.0"
+            VALUE "InternalName",     "TaskTile"
+            VALUE "LegalCopyright",   "Copyright (C) 2026 SaeID/Rz (Mahantor). GPL-3.0-or-later"
+            VALUE "OriginalFilename", "TaskTile.exe"
+            VALUE "ProductName",      "TaskTile"
+            VALUE "ProductVersion",   "1.0.0.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

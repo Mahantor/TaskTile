@@ -1,0 +1,93 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+  BUILD_DIR: build/out/release
+
+jobs:
+  windows-x64:
+    name: Windows x64 (Release)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up the MSVC x64 developer environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Show toolchain versions
+        run: |
+          cmake --version
+          ninja --version
+          $cl = (Get-Command cl).Source
+          $cl
+          & $cl 2>&1 | Select-Object -First 1
+
+      - name: Configure
+        run: cmake -S . -B $env:BUILD_DIR -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build $env:BUILD_DIR --parallel
+
+      - name: Unit tests
+        run: |
+          & "$env:BUILD_DIR\bin\TaskTileTests.exe"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Package portable zip
+        id: package
+        run: |
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            $version = $env:GITHUB_REF_NAME.TrimStart('v')
+          } else {
+            $version = "1.0.0-dev+$($env:GITHUB_SHA.Substring(0, 7))"
+          }
+          $stage = "dist/TaskTile"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item "$env:BUILD_DIR\bin\TaskTile.exe" $stage
+          Copy-Item README.md, README.fa.md, LICENSE, THIRD-PARTY-NOTICES.md $stage
+          $zip = "dist/TaskTile-$version-win64.zip"
+          Compress-Archive -Path $stage -DestinationPath $zip -CompressionLevel Optimal
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  $(Split-Path -Leaf $zip)" | Out-File -FilePath "$zip.sha256" -Encoding ascii
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "zip=$zip" >> $env:GITHUB_OUTPUT
+          Get-ChildItem dist | Format-Table Name, Length
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TaskTile-win64
+          path: |
+            dist/TaskTile-*.zip
+            dist/TaskTile-*.zip.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $version = "${{ steps.package.outputs.version }}"
+          $zip = "${{ steps.package.outputs.zip }}"
+          gh release create $tag $zip "$zip.sha256" --title "TaskTile $version" --target $env:GITHUB_SHA --generate-notes --verify-tag

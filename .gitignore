@@ -1,0 +1,24 @@
+# Build trees and local capture / probe output
+/build/*
+!/build/scripts/
+
+# Packaged output, scratch files, local screenshots
+/publish/
+/scratch/
+/screenshot.png
+/panel.png
+*.log
+
+# Developer probe scripts stay local; only the asset tools are published
+/tools/*
+!/tools/make_icon.py
+!/tools/prepare_fonts.py
+!/tools/README.md
+
+# Editors and OS
+.vs/
+.vscode/
+.idea/
+*.user
+Thumbs.db
+desktop.ini
